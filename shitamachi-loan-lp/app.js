@@ -1236,6 +1236,9 @@
     initSticky();
     initReveal();
     history.scrollRestoration = 'manual';
+    // トップを開いたとき（再訪・再読み込み）は、前回の回答を残さず最初から始める。
+    // 質問の途中で再読み込みした場合（#q/3 など）は、続きから再開できるよう回答を残す。
+    if (parseHash().name === 'home') { answers = {}; saveAnswers(); }
     writeRoute(parseHash().key, 'replaceState', history.state || { previous: null, depth: 0, quizRun: quizRun });
     render('forward');
   }
