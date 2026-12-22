@@ -258,12 +258,15 @@ button{-webkit-tap-highlight-color:transparent}
 <div style="padding: 34px 16px 40px; background: #E85D78">
 <div style="background: #FFFFFF; border-radius: 20px; padding: 30px 20px; text-align: center; display: flex; flex-direction: column; gap: 16px; box-shadow: 0 5px 0 #C83D5C">
 <span class="cv" style="font-size: 38px; line-height: 1; color: #C83D5C; transform: rotate(-4deg)">Last step!</span>
-<h3 class="m" style="margin: 0; font-size: 22px; font-weight: 900; line-height: 1.5; color: #1A1A1A">診断結果は<br><span style="background: #FFE14D; padding: 0 4px">LINE</span>でお届けします</h3>
+<h3 class="m" style="margin: 0; font-size: 22px; font-weight: 900; line-height: 1.5; color: #1A1A1A"><span id="gateTitle">診断結果は<br><span style="background: #FFE14D; padding: 0 4px">LINE</span>でお届けします</span><span id="gateTitle2" hidden>あと1つで<br><span style="background: #FFE14D; padding: 0 4px">診断結果</span>が届きます</span></h3>
+<div id="addStep" style="display: flex; flex-direction: column; gap: 16px">
 <p class="m" style="margin: 0; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 15px; font-weight: 900; line-height: 1.5; color: #1A1A1A"><span style="flex: none; width: 26px; height: 26px; border-radius: 50%; background: #C83D5C; color: #FFFFFF; font-size: 13px; line-height: 26px">1</span>友だち追加（まだの方）</p>
 <a id="lineAdd" href="https://line.me/R/ti/p/%40918qrvyu" target="_blank" rel="noopener noreferrer" class="m" style="display: flex; align-items: center; justify-content: center; gap: 10px; border-radius: 999px; font-weight: 900; text-decoration: none; min-height: 68px; background: #06C755; color: #FFFFFF; font-size: 20px; box-shadow: 0 5px 0 #04803A">LINEで友だち追加する</a>
 <span class="m" style="font-size: 12px; font-weight: 700; color: #666666">いえまるハウス相談LINE（@918qrvyu）／ 無料</span>
-<div style="border-top: 2px dashed #F3B4C2; padding-top: 18px; display: flex; flex-direction: column; gap: 14px">
-<p class="m" style="margin: 0; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 15px; font-weight: 900; line-height: 1.5; color: #1A1A1A"><span style="flex: none; width: 26px; height: 26px; border-radius: 50%; background: #C83D5C; color: #FFFFFF; font-size: 13px; line-height: 26px">2</span>このページに戻って、結果を受け取る</p>
+<p class="m" style="margin: 0; font-size: 13px; font-weight: 900; line-height: 1.7; color: #C83D5C">追加しただけでは、結果は届きません。<br>追加したら、このページに戻ってください。</p>
+</div>
+<div id="sendStep" style="border-top: 2px dashed #F3B4C2; padding-top: 18px; display: flex; flex-direction: column; gap: 14px">
+<p class="m" style="margin: 0; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 15px; font-weight: 900; line-height: 1.5; color: #1A1A1A"><span style="flex: none; width: 26px; height: 26px; border-radius: 50%; background: #C83D5C; color: #FFFFFF; font-size: 13px; line-height: 26px">2</span>下のボタンで、結果を受け取る</p>
 <a id="lineSend" href="https://line.me/R/ti/p/%40918qrvyu" target="_blank" rel="noopener noreferrer" class="m" style="display: flex; align-items: center; justify-content: center; gap: 10px; border-radius: 999px; font-weight: 900; text-decoration: none; min-height: 68px; background: #C83D5C; color: #FFFFFF; font-size: 18px; box-shadow: 0 5px 0 #8E2840">LINEで診断結果を受け取る</a>
 <p class="m" style="margin: 0; font-size: 13px; font-weight: 700; line-height: 1.8; color: #444444">LINEが開いたら、入力済みのメッセージを<br><strong style="font-weight: 900; color: #C83D5C">そのまま送信</strong>してください。<br>診断結果が自動で届きます。</p>
 </div>
@@ -272,6 +275,7 @@ button{-webkit-tap-highlight-color:transparent}
 <button id="copyText" type="button" class="m" style="height: 44px; border: 2px solid #C83D5C; border-radius: 999px; background: #FFFFFF; color: #C83D5C; font-size: 14px; font-weight: 900; cursor: pointer">メッセージをコピー</button>
 <textarea id="sendText" readonly hidden rows="6" aria-label="LINEに送るメッセージ" style="width: 100%; box-sizing: border-box; font-size: 16px; border: 1px solid #F3B4C2; border-radius: 8px; padding: 8px"></textarea>
 </div>
+<a id="addAgain" hidden href="https://line.me/R/ti/p/%40918qrvyu" target="_blank" rel="noopener noreferrer" class="m" style="color: #666666; font-size: 13px; font-weight: 700">友だち追加がまだの方はこちら</a>
 <button id="reset" type="button" class="m" style="height: 44px; border: none; background: none; color: #666666; font-size: 13px; font-weight: 700; text-decoration: underline; cursor: pointer">回答をやり直す</button>
 </div>
 </div>

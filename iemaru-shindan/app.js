@@ -49,12 +49,12 @@
 
   var state = { taste: [] };
   var line = { idToken: null, name: null, inClient: false };
-  var saved = { stage: 'form', text: '' };
+  var saved = { stage: 'form', text: '', added: false };
   var KEY = 'iemaruShindan.v2';
   var OA_ID = '%40918qrvyu';
 
   function store() {
-    try { sessionStorage.setItem(KEY, JSON.stringify({ state: state, stage: saved.stage, text: saved.text })); } catch (e) {}
+    try { sessionStorage.setItem(KEY, JSON.stringify({ state: state, stage: saved.stage, text: saved.text, added: saved.added })); } catch (e) {}
   }
   function unstore() {
     try { sessionStorage.removeItem(KEY); } catch (e) {}
@@ -147,6 +147,11 @@
     if (gate) {
       $('lineSend').href = 'https://line.me/R/oaMessage/' + OA_ID + '/?' + encodeURIComponent(saved.text);
       $('sendText').value = saved.text;
+      // 友だち追加を押したあとは、結果を受け取るボタンだけを目立たせる
+      $('addStep').style.display = saved.added ? 'none' : 'flex';
+      $('gateTitle').hidden = saved.added;
+      $('addAgain').hidden = !saved.added;
+      $('gateTitle2').hidden = !saved.added;
       store();
     }
     $(gate ? 'lineGate' : 'part1').scrollIntoView({ block: 'start' });
@@ -204,6 +209,7 @@
       return r.json().catch(function () { return {}; }).then(function (j) { return { ok: r.ok && j.ok, j: j }; });
     }).then(function (res) {
       if (!res.ok || !res.j.receipt) throw new Error((res.j && res.j.error) || 'failed');
+      saved.added = false;
       saved.text = buildText(profile, res.j.receipt);
       setStage('gate');
     }).catch(function () {
@@ -289,6 +295,11 @@
   $('submit').addEventListener('click', submit);
   $('reset').addEventListener('click', reset);
   $('copyText').addEventListener('click', copyText);
+  $('lineAdd').addEventListener('click', function () {
+    saved.added = true;
+    store();
+    setTimeout(function () { setStage('gate'); }, 600); // LINEへ移ったあとに切り替える
+  });
   // LINEアプリから戻ってページが再読み込みされても、回答と段階を復元する
   try {
     var raw = sessionStorage.getItem(KEY);
@@ -298,6 +309,7 @@
         state = d.state;
         if (!Array.isArray(state.taste)) state.taste = [];
         saved.text = d.text;
+        saved.added = !!d.added;
         paint();
         setStage('gate');
       }
