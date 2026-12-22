@@ -1,0 +1,333 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="format-detection" content="telephone=no">
+<title>理想の家診断｜いえまるハウス</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&amp;family=Zen+Kaku+Gothic+New:wght@500;700;900&amp;family=Zen+Maru+Gothic:wght@700;900&amp;display=swap">
+<style>
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;background:#E9E7E3}
+a{color:#111111}a:hover{color:#444444}
+button{-webkit-tap-highlight-color:transparent}
+.m{font-family:'Zen Maru Gothic',sans-serif}
+.k{font-family:'Zen Kaku Gothic New',sans-serif}
+.cv{font-family:'Caveat',cursive;font-weight:700}
+.noscroll{scrollbar-width:none}.noscroll::-webkit-scrollbar{display:none}
+.why p.l{margin:0;padding:7px 0;border-bottom:1px solid #E3D7C4;font-family:'Zen Maru Gothic',sans-serif;font-weight:700;font-size:15px;line-height:1.6;color:#333333;text-align:center}
+.step{background:#FFFFFF;display:flex;flex-direction:column}
+.step .n{padding:8px 4px;font-family:'Zen Maru Gothic',sans-serif;font-weight:900;font-size:14px;letter-spacing:0.04em;text-align:center;color:#1A1A1A}
+.step .i{height:108px;box-sizing:border-box;padding:6px 4px;background:#FFFFFF;border-top:2px solid #FCE6EB;border-bottom:2px solid #FCE6EB;display:flex;align-items:center;justify-content:center}
+.step .i img{display:block;max-width:100%;max-height:100%;object-fit:contain}
+.step p{margin:0;padding:10px 4px 12px;font-family:'Zen Maru Gothic',sans-serif;font-weight:900;font-size:13px;line-height:1.5;text-align:center;color:#1A1A1A}
+.chip{background:#FFE14D;color:#1A1A1A;font-family:'Zen Maru Gothic',sans-serif;font-weight:900;font-size:14px;padding:6px 10px}
+.rule{flex:1;height:2px;background:#FFFFFF}
+.round{display:flex;align-items:center;gap:10px}
+.round strong{font-family:'Zen Maru Gothic',sans-serif;font-size:19px;font-weight:900;color:#FFFFFF;white-space:nowrap}
+.round strong span{background:#FFE14D;color:#1A1A1A;border-radius:999px;padding:2px 10px;margin-right:6px;font-size:14px;letter-spacing:0.08em}
+.card{position:relative;background:#FFFFFF;border-radius:20px;padding:34px 14px 18px;display:flex;flex-direction:column;gap:14px;box-shadow:0 5px 0 #C83D5C}
+.card .qn{position:absolute;top:-15px;left:50%;transform:translateX(-50%);background:#C83D5C;color:#FFFFFF;font-family:'Zen Maru Gothic',sans-serif;font-size:15px;font-weight:900;letter-spacing:0.08em;line-height:1;padding:8px 18px;border-radius:999px;border:3px solid #FFFFFF;white-space:nowrap}
+.card h3{margin:0;font-family:'Zen Maru Gothic',sans-serif;font-size:20px;font-weight:900;line-height:1.45;text-align:center;color:#1A1A1A}
+.card .hint{margin:-4px 0 0;text-align:center}
+.card .hint span{display:inline-block;background:#FFE14D;color:#1A1A1A;border-radius:999px;font-family:'Zen Maru Gothic',sans-serif;font-size:14px;font-weight:900;line-height:1.4;padding:6px 16px}
+.card .ph{display:block;width:100%;aspect-ratio:16 / 9;object-fit:cover;border-radius:14px}
+.g1,.g2,.g3{display:grid;gap:8px}
+.g1{grid-template-columns:repeat(1,minmax(0,1fr))}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.g2.pics{gap:10px}
+.pic{position:relative;display:flex;flex-direction:column;padding:0;border:3px solid #FCE6EB;border-radius:16px;background:#FCE6EB;overflow:hidden;cursor:pointer;font-family:inherit}
+.pic img{display:block;width:100%;object-fit:cover}
+.pic .lb{display:block;padding:9px 4px 10px;font-family:'Zen Maru Gothic',sans-serif;font-size:14px;font-weight:900;line-height:1.3;color:#C83D5C;white-space:pre-line}
+.pic .ck{position:absolute;top:8px;right:8px;width:26px;height:26px;box-sizing:border-box;border-radius:50%;background:rgba(26,26,26,0.35);border:2px solid #FFFFFF;display:flex;align-items:center;justify-content:center;color:#FFFFFF;font-size:14px;font-weight:900;line-height:1}
+.pic.on{border-color:#C83D5C;background:#C83D5C}
+.pic.on .lb{color:#FFFFFF}
+.pic.on .ck{background:#C83D5C}
+.opt{min-height:52px;border:2px solid #C83D5C;border-radius:14px;background:#FFFFFF;color:#C83D5C;font-family:'Zen Maru Gothic',sans-serif;font-size:14px;font-weight:900;line-height:1.3;padding:6px 4px;white-space:pre-line;cursor:pointer}
+.opt.on{background:#C83D5C;color:#FFFFFF}
+.fld{display:flex;flex-direction:column;gap:8px}
+.fld .t{display:flex;align-items:center;gap:8px;font-family:'Zen Maru Gothic',sans-serif;font-size:16px;font-weight:900;line-height:1.5;color:#1A1A1A}
+.fld .t .no{flex:none;width:26px;height:26px;border-radius:50%;background:#C83D5C;color:#FFFFFF;font-size:13px;line-height:1;display:flex;align-items:center;justify-content:center}
+.fld .t .rq{flex:none;background:#FFE14D;color:#1A1A1A;border-radius:999px;font-size:11px;line-height:1;padding:4px 8px}
+.fld .h{font-family:'Zen Maru Gothic',sans-serif;font-size:12px;font-weight:700;line-height:1.6;color:#666666}
+.fld .s{position:relative;display:block}
+.fld select{width:100%;height:52px;box-sizing:border-box;border:2px solid #F3B4C2;border-radius:12px;background:#FFF7F9;color:#1A1A1A;font-family:inherit;font-size:16px;padding:0 44px 0 14px;appearance:none;-webkit-appearance:none}
+.fld select.err{border-color:#C83D5C;background:#FFE9EE}
+.fld svg{position:absolute;right:16px;top:18px;pointer-events:none}
+.stat{background:#FFFFFF;border-radius:16px;padding:16px 12px;display:flex;flex-direction:column;gap:6px}
+.stat span.c{font-family:'Zen Maru Gothic',sans-serif;font-size:12px;font-weight:900;color:#C83D5C}
+.stat strong{font-family:'Zen Kaku Gothic New',sans-serif;font-weight:900;line-height:1.15;color:#1A1A1A}
+.msg{margin:0;text-align:center;font-family:'Zen Maru Gothic',sans-serif;font-size:13px;font-weight:900;line-height:1.7;color:#C83D5C;background:#FFE9EE;border-radius:12px;padding:10px 12px}
+[hidden]{display:none !important}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<g id="laurel"><path d="M36 134 C12 104 8 50 30 6" fill="none" stroke="#FFE14D" stroke-width="3"></path><ellipse cx="26.0" cy="128.0" rx="10" ry="4.5" fill="#FFE14D" transform="rotate(-15 26.0 128.0)"></ellipse><ellipse cx="42.0" cy="122.0" rx="10" ry="4.5" fill="#FFE14D" transform="rotate(85 42.0 122.0)"></ellipse><ellipse cx="16.0" cy="108.7" rx="10" ry="4.5" fill="#FFE14D" transform="rotate(-27 16.0 108.7)"></ellipse><ellipse cx="32.0" cy="102.7" rx="10" ry="4.5" fill="#FFE14D" transform="rotate(73 32.0 102.7)"></ellipse><ellipse cx="8.2" cy="89.3" rx="10" ry="4.5" fill="#FFE14D" transform="rotate(-38 8.2 89.3)"></ellipse><ellipse cx="24.2" cy="83.3" rx="10" ry="4.5" fill="#FFE14D" transform="rotate(62 24.2 83.3)"></ellipse><ellipse cx="4.3" cy="70.0" rx="10" ry="4.5" fill="#FFE14D" transform="rotate(-50 4.3 70.0)"></ellipse><ellipse cx="20.3" cy="64.0" rx="10" ry="4.5" fill="#FFE14D" transform="rotate(50 20.3 64.0)"></ellipse><ellipse cx="5.1" cy="50.7" rx="10" ry="4.5" fill="#FFE14D" transform="rotate(-62 5.1 50.7)"></ellipse><ellipse cx="21.1" cy="44.7" rx="10" ry="4.5" fill="#FFE14D" transform="rotate(38 21.1 44.7)"></ellipse><ellipse cx="10.4" cy="31.3" rx="10" ry="4.5" fill="#FFE14D" transform="rotate(-73 10.4 31.3)"></ellipse><ellipse cx="26.4" cy="25.3" rx="10" ry="4.5" fill="#FFE14D" transform="rotate(27 26.4 25.3)"></ellipse></g>
+<path id="spark" d="M0 -8 L2 -2 L8 0 L2 2 L0 8 L-2 2 L-8 0 L-2 -2 Z"></path>
+</defs></svg>
+
+<div style="background: #E9E7E3; font-family: 'Zen Kaku Gothic New', sans-serif; color: #111111">
+<div style="max-width: 520px; margin: 0 auto; background: #FFFFFF">
+
+<section style="position: relative; z-index: 3; background: #E85D78; padding: 8px 12px 8px 112px; min-height: 70px; box-sizing: border-box; display: flex; flex-direction: column; justify-content: center; gap: 2px">
+<div style="position: absolute; left: 6px; top: 4px; width: 100px; height: 100px; background: #FFFFFF; clip-path: polygon(50.0% 0.0%, 56.6% 8.5%, 65.5% 2.4%, 69.1% 12.6%, 79.4% 9.5%, 79.7% 20.3%, 90.5% 20.6%, 87.4% 30.9%, 97.6% 34.5%, 91.5% 43.4%, 100.0% 50.0%, 91.5% 56.6%, 97.6% 65.5%, 87.4% 69.1%, 90.5% 79.4%, 79.7% 79.7%, 79.4% 90.5%, 69.1% 87.4%, 65.5% 97.6%, 56.6% 91.5%, 50.0% 100.0%, 43.4% 91.5%, 34.5% 97.6%, 30.9% 87.4%, 20.6% 90.5%, 20.3% 79.7%, 9.5% 79.4%, 12.6% 69.1%, 2.4% 65.5%, 8.5% 56.6%, 0.0% 50.0%, 8.5% 43.4%, 2.4% 34.5%, 12.6% 30.9%, 9.5% 20.6%, 20.3% 20.3%, 20.6% 9.5%, 30.9% 12.6%, 34.5% 2.4%, 43.4% 8.5%); transform: rotate(-8deg); display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center">
+<span class="m" style="font-weight: 900; font-size: 17px; line-height: 1.1; color: #C83D5C">LINE限定</span>
+<span class="m" style="font-weight: 900; font-size: 11px; line-height: 1.3; color: #1A1A1A">キャンペーン</span>
+</div>
+<p class="m" style="margin: 0; font-weight: 900; font-size: 19px; line-height: 1.35; color: #FFFFFF">回答者の中から抽選で</p>
+<p class="m" style="margin: 0; font-weight: 900; font-size: 20px; line-height: 1.4; color: #FFFFFF"><span style="background: #FFE14D; color: #1A1A1A; padding: 0 4px">仲介手数料半額</span>クーポン</p>
+</section>
+
+<section style="position: relative; overflow: hidden; height: 490px; background: #EEEEEE">
+<img src="img/9c03fc408454677be736abe12e22d52f.jpg" alt="いえまるハウスの施工事例（明るい木目天井のLDK）" style="position: absolute; top: 0; left: -121.5%; width: 248%; height: auto; max-width: none; transform: translateY(-47%)">
+<div style="position: absolute; inset: 0; background: rgba(255,255,255,0.12)"></div>
+<img src="img/17d778e923d6296c3cc2cddbba71fe24.png" alt="いえまるハウス代表取締役 塩澤渓一" style="position: absolute; right: -58px; top: 0; height: 470px; width: auto">
+<div style="position: absolute; right: 12px; top: 186px; background: rgba(255,255,255,0.95); padding: 6px 10px; display: flex; flex-direction: column; gap: 1px">
+<span class="m" style="font-size: 10px; font-weight: 900; color: #C83D5C">いえまるハウス 代表取締役</span>
+<strong class="m" style="font-size: 18px; font-weight: 900; letter-spacing: 0.1em; line-height: 1.2; color: #1A1A1A">塩澤 渓一</strong>
+</div>
+<div style="position: absolute; left: 16px; top: 42px; display: flex; flex-direction: row-reverse; gap: 6px; align-items: flex-start">
+<span class="m" style="writing-mode: vertical-rl; background: #FFFFFF; color: #1A1A1A; font-weight: 900; font-size: 17px; letter-spacing: 0.06em; line-height: 1.2; padding: 7px 4px">中古リノベで</span>
+<span class="m" style="writing-mode: vertical-rl; background: #FFE14D; color: #1A1A1A; font-weight: 900; font-size: 17px; letter-spacing: 0.06em; line-height: 1.2; padding: 7px 4px">賢く安く</span>
+<span class="m" style="writing-mode: vertical-rl; text-orientation: upright; background: #FFFFFF; color: #1A1A1A; font-weight: 900; font-size: 17px; letter-spacing: 0.06em; line-height: 1.2; padding: 7px 4px">持ち家<span style="color: #C83D5C">GET</span><span style="text-combine-upright: all; color: #C83D5C">!!</span></span>
+</div>
+<div style="position: absolute; left: 122px; top: 64px; width: 78px; height: 78px; border-radius: 50%; background: #C83D5C; color: #FFFFFF; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; outline: 2px dashed rgba(255,255,255,0.8); outline-offset: -7px">
+<span class="m" style="font-weight: 900; font-size: 13px; line-height: 1.25">選ぶだけ<br>カンタン</span>
+</div>
+<div style="position: absolute; left: 0; right: 0; top: 236px; height: 254px; background: #E85D78; clip-path: polygon(0 22%, 100% 0, 100% 100%, 0 100%)"></div>
+<div style="position: absolute; left: 16px; top: 214px; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; text-shadow: 0 0 4px #FFFFFF, 0 0 8px #FFFFFF">
+<p class="m" style="margin: 0; font-weight: 900; font-size: 16px; line-height: 1.5; color: #1A1A1A">自分の<span style="-webkit-text-emphasis: filled dot; text-emphasis: filled dot">予算内で叶える</span></p>
+<span class="m" style="font-weight: 900; font-size: 22px; line-height: 1.3; color: #1A1A1A; background: #FFE14D; padding: 0 6px; text-shadow: none">中古リノベで</span>
+</div>
+<h1 class="k" style="position: absolute; left: 0; right: 0; top: 290px; margin: 0; font-weight: 900; font-size: 68px; line-height: 1.05; letter-spacing: 0.02em; color: #1A1A1A; text-align: center">理想の<br>家診断</h1>
+<span class="m" style="position: absolute; right: 20px; top: 296px; writing-mode: vertical-rl; background: #FFE14D; color: #1A1A1A; font-weight: 900; font-size: 25px; letter-spacing: 0.08em; line-height: 1.1; padding: 8px 5px">診断無料</span>
+<span class="cv" style="position: absolute; right: 20px; bottom: 10px; font-size: 24px; color: #FFFFFF; transform: rotate(-6deg)">by IEMARU HOUSE</span>
+</section>
+
+<section style="background: #E85D78; padding: 6px 0 22px; display: flex; flex-direction: column; gap: 14px">
+<div id="works" class="noscroll" style="display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 0 11%">
+<img src="img/f441188dcc846f9a14b6e804664bf24d.jpg" alt="施工事例：やわらかな光の入るリビング" style="flex: none; width: 78%; aspect-ratio: 4 / 3; object-fit: cover; box-sizing: border-box; border: 4px solid #FFFFFF; scroll-snap-align: center">
+<img src="img/e8443e53e3ba2c5e42eeb9931e13b049.jpg" alt="施工事例：マンションの明るいLDK" loading="lazy" style="flex: none; width: 78%; aspect-ratio: 4 / 3; object-fit: cover; box-sizing: border-box; border: 4px solid #FFFFFF; scroll-snap-align: center">
+<img src="img/d05e07127bee75817b09ada1082d968d.jpg" alt="施工事例：ヴィンテージテイストのLDK" loading="lazy" style="flex: none; width: 78%; aspect-ratio: 4 / 3; object-fit: cover; box-sizing: border-box; border: 4px solid #FFFFFF; scroll-snap-align: center">
+<img src="img/9d6ece5bd3fe974ff8f97612f59f2b4f.jpg" alt="施工事例：梁を活かした和モダンの住まい" loading="lazy" style="flex: none; width: 78%; aspect-ratio: 4 / 3; object-fit: cover; box-sizing: border-box; border: 4px solid #FFFFFF; scroll-snap-align: center">
+</div>
+<div id="dots" style="display: flex; justify-content: center; gap: 10px">
+<span style="width: 10px; height: 10px; border-radius: 50%; background: #FFFFFF"></span>
+<span style="width: 10px; height: 10px; border-radius: 50%; background: rgba(255,255,255,0.5)"></span>
+<span style="width: 10px; height: 10px; border-radius: 50%; background: rgba(255,255,255,0.5)"></span>
+<span style="width: 10px; height: 10px; border-radius: 50%; background: rgba(255,255,255,0.5)"></span>
+</div>
+</section>
+
+<section style="background: #E85D78; padding: 18px 22px 30px">
+<div style="position: relative">
+<div style="position: absolute; top: 8px; left: 8px; right: -6px; bottom: -8px; background: #EADFCD; transform: rotate(2deg)"></div>
+<div class="why" style="position: relative; background: #F7F1E7; padding: 30px 18px 20px; transform: rotate(-1deg); box-shadow: 0 6px 14px rgba(0,0,0,0.12)">
+<svg width="26" height="56" viewBox="0 0 26 56" aria-hidden="true" style="position: absolute; top: -22px; left: 26px"><path d="M8 40 V10 C8 5 18 5 18 10 V44 C18 52 4 52 4 44 V14" fill="none" stroke="#9A9A9A" stroke-width="2.5" stroke-linecap="round"></path></svg>
+<p style="margin: 0 0 8px; text-align: center; color: #C83D5C"><span class="cv" style="font-size: 34px">Why</span> <span class="m" style="font-weight: 900; font-size: 22px">理想の家診断？</span></p>
+<p class="l">前職の大手不動産会社では、</p>
+<p class="l">中古住宅の買取再販と<br>リノベを担当していました。</p>
+<p class="l">でも、会社の予算を優先した家づくりに<br>ずっと疑問を感じていたんです。</p>
+<p class="l">住む人の「好き」を、置き去りにしない。</p>
+<p class="l">一緒に物件を見て、一緒に悩んで、<br>一緒に形にしていきたい。</p>
+<p class="l">その最初の一歩が<span style="color: #C83D5C; font-weight: 900">「理想の家診断」</span>です。</p>
+<div style="display: flex; align-items: center; justify-content: flex-end; gap: 10px; padding-top: 12px">
+<div class="m" style="text-align: right; color: #333333; line-height: 1.4"><span style="display: block; font-size: 11px; font-weight: 700">いえまるハウス 代表取締役</span><strong style="font-size: 17px; font-weight: 900; letter-spacing: 0.08em">塩澤 渓一</strong></div>
+<div style="width: 52px; height: 52px; border-radius: 50%; overflow: hidden; background: #FFFFFF; border: 2px solid #C83D5C; flex: none"><img src="img/17d778e923d6296c3cc2cddbba71fe24.png" alt="" style="width: 100%; height: 100%; object-fit: cover; object-position: 50% 6%; transform: scale(1.9); transform-origin: 54% 12%"></div>
+</div>
+</div>
+</div>
+</section>
+
+<section style="background: #E85D78; padding: 0 12px 22px">
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+<div class="step"><div class="n">STEP.1</div><div class="i"><img src="img/76004f06ad64495be2f00cee5dfebe4a.png" alt="Q&amp;Aボードに記入する女性のイラスト" loading="lazy"></div><p>写真を選んで<br>理想を回答</p></div>
+<div class="step"><div class="n">STEP.2</div><div class="i"><img src="img/aa9cf0940edca245bc1271dc585d8fb3.png" alt="笑顔で喜ぶ女性のイラスト" loading="lazy"></div><p>予算と暮らしに<br>合わせて診断</p></div>
+<div class="step"><div class="n">STEP.3</div><div class="i"><img src="img/d46071e4ee275f26363ab5546b46cb12.jpg" alt="オンラインで相談する女性のイラスト" loading="lazy"></div><p>オンラインで<br>直接ご提案</p></div>
+</div>
+</section>
+
+<section style="background: #E85D78; padding: 4px 16px 26px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 12px">
+<p class="m" style="margin: 0; font-weight: 900; font-size: 19px; line-height: 1.5; color: #FFFFFF">＼ 予算内で叶う理想の家を、<br>一緒に探します!! ／</p>
+<div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 6px">
+<span class="chip">✓ ローンは組める？</span>
+<span class="chip">✓ 月々いくら？</span>
+<span class="chip">✓ リノベ費用は？</span>
+</div>
+<p class="m" style="margin: 0; font-weight: 900; font-size: 19px; line-height: 1.5; color: #FFFFFF">どんなことでも、<br>無料でご相談いただけます。</p>
+</section>
+
+<section style="background: #E85D78; padding: 8px 16px 24px; display: flex; flex-direction: column; align-items: center; gap: 14px">
+<div style="width: 100%; display: flex; align-items: center; gap: 10px">
+<span class="rule"></span>
+<strong class="m" style="font-size: 19px; font-weight: 900; color: #FFFFFF">アンケート回答者への豪華特典</strong>
+<span class="rule"></span>
+</div>
+<div style="position: relative; width: 100%; box-sizing: border-box; background: #C83D5C; border: 3px solid #FFE14D; padding: 10px; -webkit-mask: radial-gradient(circle at 0 50%, transparent 15px, #000 16px) left / 51% 100% no-repeat, radial-gradient(circle at 100% 50%, transparent 15px, #000 16px) right / 51% 100% no-repeat; mask: radial-gradient(circle at 0 50%, transparent 15px, #000 16px) left / 51% 100% no-repeat, radial-gradient(circle at 100% 50%, transparent 15px, #000 16px) right / 51% 100% no-repeat">
+<div style="position: relative; border: 1.5px dashed #FFE14D; padding: 22px 16px 20px; color: #FFFFFF; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 6px">
+<svg width="300" height="40" viewBox="0 0 300 40" aria-hidden="true" style="position: absolute; top: 4px; left: 50%; margin-left: -150px" fill="#FFE14D"><use href="#spark" transform="translate(14 30) scale(0.9)"></use><use href="#spark" transform="translate(40 10) scale(0.6)"></use><use href="#spark" transform="translate(262 12) scale(0.7)"></use><use href="#spark" transform="translate(288 30) scale(0.9)"></use></svg>
+<span class="m" style="display: inline-block; background: #FFE14D; color: #1A1A1A; font-size: 22px; font-weight: 900; letter-spacing: 0.08em; line-height: 1; padding: 9px 40px; clip-path: polygon(0 0, 100% 0, 92% 50%, 100% 100%, 0 100%, 8% 50%)">LINE限定</span>
+<span class="m" style="margin-top: 6px; font-size: 18px; font-weight: 900; letter-spacing: 0.06em">抽選で使える</span>
+<div style="display: flex; align-items: center; justify-content: center; gap: 8px">
+<svg width="44" height="140" viewBox="0 0 44 140" aria-hidden="true"><use href="#laurel"></use></svg>
+<div style="display: flex; flex-direction: column; align-items: center; gap: 6px">
+<span class="m" style="font-size: 26px; font-weight: 900; line-height: 1.2; letter-spacing: 0.04em">仲介手数料</span>
+<span class="k" style="font-weight: 900; font-size: 84px; line-height: 1.1; color: #FFE14D">半額</span>
+</div>
+<svg width="44" height="140" viewBox="0 0 44 140" aria-hidden="true" style="transform: scaleX(-1)"><use href="#laurel"></use></svg>
+</div>
+<span style="width: 86%; height: 2px; background: #FFE14D"></span>
+<strong class="m" style="font-size: 24px; font-weight: 900; letter-spacing: 0.04em">クーポンプレゼント！</strong>
+</div>
+</div>
+<p style="margin: 0; align-self: stretch; font-size: 11px; font-weight: 700; line-height: 1.7; color: #1A1A1A">※抽選で当選された方に、仲介手数料半額クーポンをプレゼントします。当選人数・適用条件は、当選のご連絡時にLINEでご案内します。<br>※住宅ローンの審査結果により、ご希望に添えない場合があります。</p>
+</section>
+
+<section style="position: relative; background: #E85D78; padding: 10px 20px 34px; display: flex; flex-direction: column; align-items: center; gap: 16px">
+<svg width="320" height="60" viewBox="0 0 320 60" aria-hidden="true" style="position: absolute; top: 2px; left: 50%; margin-left: -160px" fill="#FFFFFF"><use href="#spark" transform="translate(10 40) scale(0.8)"></use><use href="#spark" transform="translate(30 14) scale(0.5)"></use><use href="#spark" transform="translate(292 16) scale(0.6)"></use><use href="#spark" transform="translate(310 42) scale(0.8)"></use></svg>
+<p class="m" style="margin: 0; font-weight: 900; font-size: 24px; letter-spacing: 0.02em; white-space: nowrap; color: #FFFFFF">さっそく、はじめましょう♪</p>
+<a href="#part1" class="m" style="align-self: stretch; display: flex; align-items: center; justify-content: center; gap: 10px; height: 60px; border-radius: 999px; background: #FFFFFF; color: #C83D5C; font-size: 18px; font-weight: 900; text-decoration: none; box-shadow: 0 4px 0 #A82F4B">診断をはじめる（無料）<svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M9 2 V15 M3 9 L9 15 L15 9" fill="none" stroke="#C83D5C" stroke-width="2.5"></path></svg></a>
+</section>
+
+<section id="part1" style="background: #E85D78; border-top: 2px dashed rgba(255,255,255,0.7); padding: 30px 20px 6px; display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center">
+<span class="m" style="background: #FFE14D; color: #1A1A1A; font-size: 14px; font-weight: 900; letter-spacing: 0.18em; line-height: 1; padding: 8px 18px; border-radius: 999px">PART 1</span>
+<h2 class="m" style="margin: 0; font-size: 26px; font-weight: 900; line-height: 1.5; color: #FFFFFF">あなたの<span style="background: #FFE14D; color: #1A1A1A; padding: 0 4px">「好き」</span>を<br>教えてください</h2>
+<p class="m" style="margin: 0; font-size: 14px; font-weight: 700; line-height: 1.7; color: #1A1A1A">直感で選んでOK。<br>選ぶほど、これからの暮らしが見えてきます。<br><strong style="font-weight: 900">診断結果はLINEでお届けします。</strong></p>
+</section>
+
+<div id="questions" style="padding: 26px 16px 30px; background: #E85D78; display: flex; flex-direction: column; gap: 36px"></div>
+
+<section style="background: #E85D78; padding: 0 20px 10px">
+<div style="background: #FFFFFF; border-radius: 20px; padding: 24px 18px 26px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 10px">
+<span class="cv" style="font-size: 36px; line-height: 1; color: #C83D5C; transform: rotate(-4deg)">Nice choice!</span>
+<h2 class="m" style="margin: 0; font-size: 22px; font-weight: 900; line-height: 1.5; color: #1A1A1A">理想の暮らし、<br>見えてきましたね。</h2>
+<p class="m" style="margin: 0; font-size: 14px; font-weight: 700; line-height: 1.8; color: #444444">その「好き」、中古×リノベなら<br><span style="-webkit-text-emphasis: filled dot; text-emphasis: filled dot; -webkit-text-emphasis-color: #C83D5C; text-emphasis-color: #C83D5C">予算内で</span>叶えられるかもしれません。<br>あと少しだけ、教えてください。</p>
+<span class="m" style="background: #FFE14D; color: #1A1A1A; border-radius: 999px; font-size: 14px; font-weight: 900; padding: 8px 18px">好みの回答　<span id="answered">0</span> / 9</span>
+</div>
+</section>
+
+<div id="notSent">
+<section id="part2" style="background: #E85D78; padding: 34px 20px 6px; display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center">
+<span class="m" style="background: #FFE14D; color: #1A1A1A; font-size: 14px; font-weight: 900; letter-spacing: 0.18em; line-height: 1; padding: 8px 18px; border-radius: 999px">PART 2</span>
+<h2 class="m" style="margin: 0; font-size: 26px; font-weight: 900; line-height: 1.5; color: #FFFFFF">かんたんに<br><span style="background: #FFE14D; color: #1A1A1A; padding: 0 4px">教えてください</span></h2>
+<div style="display: flex; align-items: center; gap: 14px; background: #FFFFFF; border-radius: 16px; padding: 10px 18px">
+<span class="m" style="display: flex; align-items: baseline; gap: 2px; font-size: 15px; font-weight: 900; color: #1A1A1A">質問は全<strong class="k" style="font-weight: 900; font-size: 44px; line-height: 1; color: #C83D5C; padding: 0 3px">8</strong>問</span>
+<span style="width: 2px; align-self: stretch; background: #FCE6EB"></span>
+<span class="m" style="font-size: 13px; font-weight: 900; line-height: 1.6; color: #1A1A1A; text-align: left">すべてプルダウンで<br>選ぶだけです</span>
+</div>
+</section>
+
+<div style="padding: 22px 16px 40px; background: #E85D78; display: flex; flex-direction: column; gap: 22px">
+<div id="fields" style="background: #FFFFFF; border-radius: 20px; padding: 24px 16px; display: flex; flex-direction: column; gap: 22px; box-shadow: 0 5px 0 #C83D5C"></div>
+
+<div style="position: relative; background: #FFFFFF; border-radius: 20px; padding: 22px 16px 18px; display: flex; flex-direction: column; align-items: center; gap: 12px; box-shadow: 0 5px 0 #C83D5C">
+<div style="display: flex; align-items: center; gap: 12px">
+<div style="width: 60px; height: 60px; border-radius: 50%; overflow: hidden; background: #FCE6EB; border: 3px solid #C83D5C; flex: none"><img src="img/17d778e923d6296c3cc2cddbba71fe24.png" alt="代表取締役 塩澤渓一" loading="lazy" style="width: 100%; height: 100%; object-fit: cover; object-position: 50% 6%; transform: scale(1.9); transform-origin: 54% 12%"></div>
+<span class="m" style="background: #FFE14D; color: #1A1A1A; border-radius: 999px; font-size: 13px; font-weight: 900; letter-spacing: 0.12em; line-height: 1; padding: 7px 14px">OPTION</span>
+</div>
+<h3 class="m" style="margin: 0; font-size: 19px; font-weight: 900; line-height: 1.5; text-align: center; color: #1A1A1A">代表・塩澤への<br>個別相談も希望しますか？</h3>
+<div style="align-self: stretch"><div class="g2" data-opts="shiozawa"></div></div>
+</div>
+
+<div style="background: #FFFFFF; border-radius: 20px; padding: 20px 16px 22px; display: flex; flex-direction: column; gap: 14px">
+<div class="m" style="border-radius: 12px; background: #FFF7F9; border: 1px solid #F3B4C2; padding: 12px; font-size: 12px; font-weight: 700; line-height: 1.7; color: #666666; max-height: 150px; overflow: auto; text-align: left"><strong style="color: #1A1A1A">個人情報の取り扱いについて</strong><br>
+<strong>1. 取得する情報</strong><br>本診断でご入力・ご選択いただく、好み（テイスト・間取りの希望など）、雇用形態、年齢、年収、ご予算、月々の返済の目安、ご希望のエリア、入居希望時期、検討状況、個別相談のご希望、および（LINEをご利用の場合）LINEの表示名・ユーザーIDを取得します。<br>
+<strong>2. 利用目的</strong><br>①診断結果のお届け、②物件・リノベーションプランのご提案、③LINEまたはお電話でのご連絡、④仲介手数料半額クーポン抽選のご案内、⑤サービス改善のための統計的な分析（個人が特定できない形）。上記以外の目的には利用しません。<br>
+<strong>3. 外部への提供・漏えいの禁止</strong><br>お預かりした情報を、外部に漏らしません。ご本人の同意なく、第三者への提供・開示・販売・目的外の利用は一切行いません（裁判所等の正式な手続きによる開示要請を除く）。なお、LINEでのご連絡とサイトの運営のため、LINE（LINEヤフー株式会社）とVercel Inc.のサービスを使用しますが、これらは当社の業務に必要な範囲に限り、情報を広告や営業目的で外部に渡すことはありません。<br>
+<strong>4. 安全管理・保管</strong><br>情報を取り扱うのは当社の担当者に限り、不正アクセス・漏えいを防ぐ対策を講じます。取得した情報は、利用目的の達成に必要な期間のみ保管し、不要になったものは削除します。<br>
+<strong>5. 開示・訂正・削除のご請求</strong><br>ご本人からのご請求に応じ、保有する情報の開示・訂正・利用停止・削除に対応します。下記までご連絡ください。<br>
+<strong>6. お問い合わせ窓口</strong><br>株式会社いえまるハウス　電話：043-441-4473（営業時間 9:00〜18:00／火曜・水曜定休）<br>
+<strong>7. 任意のご提供</strong><br>情報のご提供は任意ですが、必須項目をご入力いただけない場合は診断をご利用いただけません。</div>
+<label class="m" style="display: flex; align-items: center; justify-content: center; gap: 10px; font-size: 14px; font-weight: 900; color: #1A1A1A">
+<input id="consent" type="checkbox" style="width: 22px; height: 22px; margin: 0; accent-color: #C83D5C">個人情報の取り扱いに同意する
+</label>
+<p class="m" style="margin: 0; text-align: center; font-size: 13px; font-weight: 900; line-height: 1.7; color: #1A1A1A"><span style="background: #FFE14D; border-radius: 999px; padding: 2px 10px">回答者限定</span>　抽選で仲介手数料が<span style="color: #C83D5C">半額</span>に<br><span style="font-size: 11px; font-weight: 700; color: #666666">※当選人数・適用条件はページ上部をご確認ください</span></p>
+<p id="msg" class="msg" role="alert" hidden></p>
+<button id="submit" type="button" class="m" style="height: 62px; border: none; border-radius: 999px; background: #C83D5C; color: #FFFFFF; font-size: 18px; font-weight: 900; letter-spacing: 0.04em; display: flex; align-items: center; justify-content: center; gap: 12px; cursor: pointer; box-shadow: 0 4px 0 #8E2840"><span id="submitLabel">この内容で送信する（無料）</span><svg width="22" height="14" viewBox="0 0 22 14" aria-hidden="true"><path d="M1 7 H19 M13 1 L20 7 L13 13" fill="none" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"></path></svg></button>
+<p class="m" style="margin: 0; text-align: center; font-size: 12px; font-weight: 700; color: #666666">送信後、診断結果をLINEでお届けします。<br>結果の受け取りには、友だち追加（無料）が必要です。</p>
+</div>
+</div>
+</div>
+
+<div id="lineGate" hidden>
+<div style="padding: 34px 16px 40px; background: #E85D78">
+<div style="background: #FFFFFF; border-radius: 20px; padding: 30px 20px; text-align: center; display: flex; flex-direction: column; gap: 16px; box-shadow: 0 5px 0 #C83D5C">
+<span class="cv" style="font-size: 38px; line-height: 1; color: #C83D5C; transform: rotate(-4deg)">Last step!</span>
+<h3 class="m" style="margin: 0; font-size: 22px; font-weight: 900; line-height: 1.5; color: #1A1A1A" id="gateTitle">診断結果は<br><span style="background: #FFE14D; padding: 0 4px">LINE</span>でお届けします</h3>
+<div id="stepLine" style="display: flex; flex-direction: column; gap: 16px">
+<a id="lineGet" href="https://line.me/R/ti/p/%40918qrvyu" class="m" style="display: flex; align-items: center; justify-content: center; gap: 10px; border-radius: 999px; font-weight: 900; text-decoration: none; min-height: 68px; background: #06C755; color: #FFFFFF; font-size: 18px; line-height: 1.4; box-shadow: 0 5px 0 #04803A">LINEで友だち追加して<br>結果を受け取る</a>
+<span class="m" style="font-size: 12px; font-weight: 700; color: #666666">いえまるハウス相談LINE（@918qrvyu）／ 無料</span>
+<p class="m" style="margin: 0; font-size: 13px; font-weight: 700; line-height: 1.8; color: #444444">LINEが開いたら「許可する」を押してください。<br>友だち追加が済むと、結果が自動で届きます。</p>
+</div>
+<div id="stepWait" hidden><p class="m" style="margin: 0; font-size: 13px; font-weight: 700; line-height: 1.8; color: #444444" role="status">LINEに診断結果を送っています…</p></div>
+<div id="stepFriend" hidden style="display: flex; flex-direction: column; gap: 16px">
+<a id="lineAdd" href="https://line.me/R/ti/p/%40918qrvyu" class="m" style="display: flex; align-items: center; justify-content: center; gap: 10px; border-radius: 999px; font-weight: 900; text-decoration: none; min-height: 68px; background: #06C755; color: #FFFFFF; font-size: 20px; box-shadow: 0 5px 0 #04803A">LINEで友だち追加する</a>
+<p class="m" style="margin: 0; font-size: 13px; font-weight: 700; line-height: 1.8; color: #444444">追加してこの画面に戻ると、<br>診断結果が自動で届きます。</p>
+<button id="checkFriend" type="button" class="m" style="height: 48px; border: 2px solid #C83D5C; border-radius: 999px; background: #FFFFFF; color: #C83D5C; font-size: 14px; font-weight: 900; cursor: pointer">追加しました</button>
+</div>
+<div id="stepDone" hidden style="display: flex; flex-direction: column; gap: 16px">
+<a href="https://line.me/R/oaMessage/%40918qrvyu/" class="m" style="display: flex; align-items: center; justify-content: center; gap: 10px; border-radius: 999px; font-weight: 900; text-decoration: none; min-height: 68px; background: #06C755; color: #FFFFFF; font-size: 20px; box-shadow: 0 5px 0 #04803A">トークで結果を見る</a>
+<p class="m" style="margin: 0; font-size: 13px; font-weight: 700; line-height: 1.8; color: #444444">いえまるハウス相談LINEのトークをご覧ください。</p>
+</div>
+<details id="manual" class="m" style="background: #FFF7F9; border: 1px solid #F3B4C2; border-radius: 12px; padding: 14px 12px; font-size: 12px; font-weight: 700; line-height: 1.7; color: #666666">
+<summary style="cursor: pointer">結果が届かないときはこちら</summary>
+<div style="display: flex; flex-direction: column; gap: 10px; padding-top: 10px">
+<p style="margin: 0">友だち追加のあと、下のボタンでLINEを開き、<br>入力済みのメッセージを送信してください。</p>
+<a id="lineSend" href="https://line.me/R/ti/p/%40918qrvyu" target="_blank" rel="noopener noreferrer" style="display: flex; align-items: center; justify-content: center; height: 44px; border-radius: 999px; background: #C83D5C; color: #FFFFFF; font-size: 14px; font-weight: 900; text-decoration: none">メッセージを送って受け取る</a>
+<button id="copyText" type="button" class="m" style="height: 44px; border: 2px solid #C83D5C; border-radius: 999px; background: #FFFFFF; color: #C83D5C; font-size: 14px; font-weight: 900; cursor: pointer">メッセージをコピー</button>
+<textarea id="sendText" readonly hidden rows="6" aria-label="LINEに送るメッセージ" style="width: 100%; box-sizing: border-box; font-size: 16px; border: 1px solid #F3B4C2; border-radius: 8px; padding: 8px"></textarea>
+</div>
+</details>
+<button id="reset" type="button" class="m" style="height: 44px; border: none; background: none; color: #666666; font-size: 13px; font-weight: 700; text-decoration: underline; cursor: pointer">回答をやり直す</button>
+</div>
+</div>
+</div>
+
+<section style="background: #E85D78; padding: 30px 20px 36px; border-top: 2px dashed rgba(255,255,255,0.7); display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center">
+<span class="cv" style="font-size: 30px; line-height: 1; color: #FFFFFF; transform: rotate(-4deg)">Why IEMARU HOUSE</span>
+<h2 class="m" style="margin: 0; font-size: 24px; font-weight: 900; line-height: 1.5; color: #FFFFFF">いえまるハウスが<br><span style="background: #FFE14D; color: #1A1A1A; padding: 0 6px">選ばれる理由</span></h2>
+</div>
+<img src="img/cd76456a1cb66236dd9187745c1208ed.jpg" alt="いえまるハウスの社屋" loading="lazy" style="display: block; width: 100%; box-sizing: border-box; aspect-ratio: 16 / 9; object-fit: cover; object-position: 35% 40%; border: 4px solid #FFFFFF; border-radius: 16px">
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+<div class="stat"><span class="c">Google口コミ評価</span><strong style="font-size: 30px"><span style="color: #C83D5C">★</span>5.0</strong></div>
+<div class="stat"><span class="c">リノベ実績</span><strong style="font-size: 30px">100<span style="font-size: 14px">件以上</span></strong></div>
+<div class="stat"><span class="c">業界経験</span><strong style="font-size: 30px">10<span style="font-size: 14px">年</span></strong></div>
+<div class="stat"><span class="c">有資格者</span><strong style="font-size: 24px">宅建士<br>在籍</strong></div>
+</div>
+<p class="m" style="margin: 0; font-size: 11px; font-weight: 700; line-height: 1.7; color: #1A1A1A">※Google口コミ評価は、本ページ公開時点の表示です。</p>
+</section>
+
+<footer style="background: #C83D5C; color: #FFFFFF; padding: 36px 20px 40px; display: flex; flex-direction: column; gap: 16px">
+<div class="m" style="font-size: 26px; font-weight: 900; letter-spacing: 0.08em; line-height: 1.2; color: #FFFFFF">いえまるハウス</div>
+<p class="m" style="margin: 0; font-size: 13px; font-weight: 900; line-height: 1.8; color: #FFFFFF">株式会社いえまるハウス<br>不動産・建築・リノベーション</p>
+<div style="display: flex; flex-direction: column; gap: 6px; font-size: 12px; line-height: 1.7; color: #FFFFFF">
+<span>代表取締役：塩澤 渓一</span>
+<span>創業：2025年</span>
+<span>対応エリア：<br>東京都・千葉県・埼玉県・神奈川県・栃木県・茨城県</span>
+<span>宅地建物取引業免許：千葉県知事（1）第19056号</span>
+<span>所在地：〒260-0044 千葉市中央区松波3-11-19 藤建ビル101</span>
+<span>TEL：043-441-4473（9:00〜18:00／火・水定休）</span>
+<span>(公社)全日本不動産協会会員／(公社)首都圏不動産公正取引協議会加盟</span>
+</div>
+<p style="margin: 0; font-size: 11px; color: #FFFFFF">© いえまるハウス</p>
+</footer>
+
+<div style="position: sticky; bottom: 0; z-index: 20; background: #FFFFFF; border-top: 3px solid #E85D78; box-shadow: 0 -4px 12px rgba(0,0,0,0.08); padding: 10px 12px 12px; padding-bottom: calc(12px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 8px">
+<p class="m" style="margin: 0; text-align: center; font-size: 12px; font-weight: 900; color: #1A1A1A"><span style="color: #C83D5C">ご相談は無料</span>　お気軽にご予約ください</p>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+<a href="tel:0434414473" class="m" style="display: flex; align-items: center; justify-content: center; gap: 8px; height: 52px; border-radius: 999px; background: #C83D5C; color: #FFFFFF; font-size: 14px; font-weight: 900; text-decoration: none"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M4 2 L7 2 L8.5 6 L6.5 7.5 C7.5 9.5 8.5 10.5 10.5 11.5 L12 9.5 L16 11 L16 14 C16 15 15 16 14 16 C8 15.5 2.5 10 2 4 C2 3 3 2 4 2 Z" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linejoin="round"></path></svg>電話で相談予約</a>
+<a href="#part2" class="m" style="display: flex; align-items: center; justify-content: center; gap: 8px; height: 52px; border-radius: 999px; background: #FFE14D; color: #1A1A1A; font-size: 14px; font-weight: 900; text-decoration: none"><svg width="20" height="16" viewBox="0 0 20 16" aria-hidden="true"><rect x="1.5" y="3" width="12" height="10" fill="none" stroke="#111111" stroke-width="1.8"></rect><path d="M13.5 7 L18.5 4 L18.5 12 L13.5 9" fill="none" stroke="#111111" stroke-width="1.8" stroke-linejoin="round"></path></svg>オンライン相談予約</a>
+</div>
+</div>
+
+</div>
+</div>
+<script src="app.js"></script>
+</body>
+</html>
