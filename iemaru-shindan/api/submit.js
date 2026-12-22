@@ -3,10 +3,10 @@
 // 環境変数（Vercel の Project Settings > Environment Variables で設定）:
 //   LINE_CHANNEL_ACCESS_TOKEN  Messaging API のチャネルアクセストークン（長期）
 //   LINE_NOTIFY_TO             通知先の userId / groupId（カンマ区切りで複数可）
-//   LIFF_ID                    LIFF ID（任意。設定すると回答者の LINE アカウントを特定できる）
-//   LINE_REPLY_TO_USER         "1" にすると回答者本人にも受付メッセージを送る（任意）
+//   LIFF_ID                    LIFF ID（診断結果を本人のLINEへ送るのに使う。api/deliver.js）
 
 const crypto = require('crypto');
+const { clean, targets: notifyTargets, verifyIdToken, push, pack } = require('./_line');
 
 const PREFS = {
   taste: 'テイスト', kitchen: 'キッチン', house: '戸建て／マンション', town: '住みたい街',
@@ -17,58 +17,14 @@ const PROFILE = {
   monthly: '月々の返済の目安', area: 'ご希望のエリア', timing: '入居希望時期', stage: '検討状況'
 };
 
-const clean = (v) => String(v == null ? '' : v).replace(/[\u0000-\u001f\u007f]/g, ' ').trim().slice(0, 80);
-
-async function verifyIdToken(idToken) {
-  const liffId = process.env.LIFF_ID || '';
-  const channelId = liffId.split('-')[0];
-  if (!idToken || !channelId) return null;
-  try {
-    const r = await fetch('https://api.line.me/oauth2/v2.1/verify', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-      body: new URLSearchParams({ id_token: String(idToken), client_id: channelId })
-    });
-    if (!r.ok) return null;
-    const j = await r.json();
-    return j && j.sub ? { userId: j.sub, name: clean(j.name) } : null;
-  } catch (e) {
-    return null;
-  }
-}
-
-async function push(token, to, text) {
-  const r = await fetch('https://api.line.me/v2/bot/message/push', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
-    body: JSON.stringify({ to, messages: [{ type: 'text', text: text.slice(0, 4900) }] })
-  });
-  if (!r.ok) {
-    const body = await r.text().catch(() => '');
-    console.error('LINE push failed', r.status, body.slice(0, 300));
-  }
-  return r.ok;
-}
-
-// 回答者本人に返す受付メッセージ。入居希望時期に合わせて資料を1冊だけ案内する。
-function replyText(profile, shiozawa) {
-  const BASE = 'https://iemaru-shindan.vercel.app/present/';
-  const soon = profile.timing === '3ヶ月以内' || profile.timing === '3ヶ月より先〜半年以内';
-  const lines = [
-    '理想の家診断へのご回答ありがとうございます。',
-    '選んでいただいた内容を確認して、担当者からこのLINEでご連絡します。',
-    '営業時間は9:00〜18:00、火曜・水曜は定休日です。'
-  ];
-  if (shiozawa === '希望する') {
-    lines.push('', '代表・塩澤への個別相談のご希望も承りました。日程はあらためてご相談させてください。');
-  }
-  lines.push('', 'ご連絡までの間に、こちらの資料もご覧ください。');
-  if (soon) {
-    lines.push('入居までの期間が短い方は、先に全体の流れを確認しておくと安心です。', '購入から入居までのスケジュール表', BASE + '05-schedule.pdf');
-  } else {
-    lines.push('物件を探し始める前に、借り方を知っておくと予算が決めやすくなります。', '住宅ローンの組み方ガイド', BASE + '03-loan.pdf');
-  }
-  return lines.join('\n');
+// お客様向けの診断内容。年収・雇用形態などは載せず、担当者への通知だけに入れる。
+// api/_result.js がこの形式を読み取って診断結果を作るので、項目名は両方そろえること。
+function customerText(prefs, profile, shiozawa, receipt) {
+  const rows = ['【理想の家診断】結果を受け取る', '受付番号：' + receipt];
+  for (const k of Object.keys(PREFS)) if (prefs[k]) rows.push(PREFS[k] + '：' + prefs[k]);
+  rows.push('予算：' + profile.budget, 'エリア：' + profile.area, '入居希望時期：' + profile.timing);
+  if (shiozawa !== '未選択') rows.push('個別相談：' + shiozawa);
+  return rows.join('\n');
 }
 
 module.exports = async (req, res) => {
@@ -100,7 +56,7 @@ module.exports = async (req, res) => {
   const shiozawa = clean(body.shiozawa) || '未選択';
 
   const token = process.env.LINE_CHANNEL_ACCESS_TOKEN;
-  const targets = (process.env.LINE_NOTIFY_TO || '').split(',').map((s) => s.trim()).filter(Boolean);
+  const targets = notifyTargets();
   if (!token || targets.length === 0) {
     console.error('LINE is not configured: set LINE_CHANNEL_ACCESS_TOKEN and LINE_NOTIFY_TO');
     return res.status(503).json({ ok: false, error: 'line_not_configured' });
@@ -113,7 +69,7 @@ module.exports = async (req, res) => {
   const user = await verifyIdToken(body.idToken);
 
   const lines = ['【理想の家診断】新しい回答が届きました', '', '受付番号: ' + receipt];
-  lines.push(user ? 'LINE名: ' + (user.name || '(不明)') : 'LINE名: 取得なし（同じ受付番号のトークが届いたら、その方です）');
+  lines.push(user ? 'LINE名: ' + (user.name || '(不明)') : 'LINE名: 結果を受け取った時点で、受付番号と一緒にお知らせします');
   if (user) lines.push('userId: ' + user.userId);
   lines.push('', '■ 好み');
   const prefKeys = Object.keys(prefs);
@@ -127,9 +83,11 @@ module.exports = async (req, res) => {
   const results = await Promise.all(targets.map((to) => push(token, to, text)));
   if (!results.some(Boolean)) return res.status(502).json({ ok: false, error: 'line_push_failed' });
 
-  if (user && process.env.LINE_REPLY_TO_USER === '1') {
-    await push(token, user.userId, replyText(profile, shiozawa));
-  }
-
-  return res.status(200).json({ ok: true, receipt });
+  const reply = customerText(prefs, profile, shiozawa, receipt);
+  const d = pack(reply);
+  const liffId = process.env.LIFF_ID || '';
+  return res.status(200).json({
+    ok: true, receipt, text: reply, d, known: !!user,
+    link: liffId ? 'https://liff.line.me/' + liffId + '?d=' + d : ''
+  });
 };

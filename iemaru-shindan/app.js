@@ -45,16 +45,14 @@
   ];
 
   var PREF_KEYS = ['taste', 'kitchen', 'house', 'town', 'balcony', 'wic', 'work', 'pantry', 'parking'];
-  var NAMES = { taste: 'テイスト', kitchen: 'キッチン', house: '戸建て／マンション', town: '住みたい街', balcony: '広いベランダ', wic: 'ウォークインクローゼット', work: '書斎', pantry: 'パントリー', parking: '駐車場' };
 
   var state = { taste: [] };
-  var line = { idToken: null, name: null, inClient: false };
-  var saved = { stage: 'form', text: '', added: false };
-  var KEY = 'iemaruShindan.v2';
+  var saved = { stage: 'form', text: '', link: '', d: '', known: false };
+  var KEY = 'iemaruShindan.v3';
   var OA_ID = '%40918qrvyu';
 
   function store() {
-    try { sessionStorage.setItem(KEY, JSON.stringify({ state: state, stage: saved.stage, text: saved.text, added: saved.added })); } catch (e) {}
+    try { sessionStorage.setItem(KEY, JSON.stringify({ state: state, saved: saved })); } catch (e) {}
   }
   function unstore() {
     try { sessionStorage.removeItem(KEY); } catch (e) {}
@@ -120,41 +118,91 @@
     $('answered').textContent = PREF_KEYS.filter(has).length;
   }
 
-  // お客様が公式LINEへ送る文面。年収・雇用形態などは載せず、担当者への通知だけに入れる。
-  // api/_result.js がこの形式を読み取って診断結果を返信するので、項目名は両方そろえること。
-  function buildText(profile, receipt) {
-    var rows = ['【理想の家診断】結果を受け取る', '受付番号：' + receipt];
-    PREF_KEYS.filter(has).forEach(function (k) {
-      rows.push(NAMES[k] + '：' + (Array.isArray(state[k]) ? state[k].join('・') : state[k]));
-    });
-    rows.push('予算：' + profile.budget, 'エリア：' + profile.area, '入居希望時期：' + profile.timing);
-    if (state.shiozawa) rows.push('個別相談：' + state.shiozawa);
-    return rows.join('\n');
-  }
-
   function showMsg(text) {
     var m = $('msg');
     m.textContent = text || '';
     m.hidden = !text;
   }
 
-  // 画面の段階: form（質問）→ gate（結果をLINEで受け取る）
+  // 画面の段階: form（質問）→ gate（LINEへ進む）。LINEの中では wait → friend → done
+  var TITLES = {
+    gate: '診断結果は<br><mark>LINE</mark>でお届けします',
+    wait: '診断結果を<br><mark>LINE</mark>に送っています',
+    friend: 'あとは<mark>友だち追加</mark>で<br>結果が届きます',
+    done: 'LINEに<mark>診断結果</mark>を<br>送りました'
+  };
   function setStage(stage) {
-    var gate = stage === 'gate';
+    var form = stage === 'form', changed = saved.stage !== stage;
     saved.stage = stage;
-    $('notSent').hidden = gate;
-    $('lineGate').hidden = !gate;
-    if (gate) {
+    $('notSent').hidden = !form;
+    $('lineGate').hidden = form;
+    if (!form) {
+      $('gateTitle').innerHTML = TITLES[stage].replace('<mark>', '<span style="background: #FFE14D; padding: 0 4px">').replace('</mark>', '</span>');
+      $('stepLine').hidden = stage !== 'gate' || !saved.link;
+      $('stepWait').hidden = stage !== 'wait';
+      $('stepFriend').hidden = stage !== 'friend';
+      $('stepDone').hidden = stage !== 'done';
+      $('manual').hidden = stage === 'wait' || stage === 'done' || !saved.text;
+      $('manual').open = stage === 'gate' && !saved.link;
+      if (saved.link) $('lineGet').href = saved.link;
       $('lineSend').href = 'https://line.me/R/oaMessage/' + OA_ID + '/?' + encodeURIComponent(saved.text);
       $('sendText').value = saved.text;
-      // 友だち追加を押したあとは、結果を受け取るボタンだけを目立たせる
-      $('addStep').style.display = saved.added ? 'none' : 'flex';
-      $('gateTitle').hidden = saved.added;
-      $('addAgain').hidden = !saved.added;
-      $('gateTitle2').hidden = !saved.added;
       store();
     }
-    $(gate ? 'lineGate' : 'part1').scrollIntoView({ block: 'start' });
+    if (changed || form) $(form ? 'part1' : 'lineGate').scrollIntoView({ block: 'start' });
+  }
+
+  // うまく送れなかったときは、メッセージを送って受け取る方法を開いて見せる
+  function deliverFailed() {
+    saved.link = '';
+    setStage('gate');
+  }
+
+  var busy = false;
+  // 診断結果を本人のLINEへ送る。友だちでなければ追加を案内し、戻ってきたらもう一度試す
+  function deliver() {
+    if (busy || !saved.d) return;
+    busy = true;
+    if (saved.stage !== 'friend') setStage('wait');
+    lineReady.then(function (liff) {
+      var token = liff && liff.isLoggedIn() ? liff.getIDToken() : null;
+      var decoded = token && liff.getDecodedIDToken();
+      if (!liff) throw new Error('liff');
+      if (!token || (decoded && decoded.exp * 1000 < Date.now())) {
+        if (liff.isInClient()) throw new Error('token');
+        if (liff.isLoggedIn()) liff.logout();
+        liff.login({ redirectUri: location.origin + '/?d=' + saved.d });
+        return null;
+      }
+      return fetch('/api/deliver', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ d: saved.d, idToken: token, known: saved.known })
+      }).then(function (r) { return r.json(); }).then(function (j) {
+        if (j.ok) {
+          try { localStorage.setItem('iemaruSent', saved.d); } catch (e) {} // 開き直しても二重に送らない
+          setStage('done');
+        } else if (j.error === 'need_friend') setStage('friend');
+        else throw new Error(j.error);
+      });
+    }).catch(deliverFailed).then(function () { busy = false; });
+  }
+  function retryDeliver() {
+    if (saved.stage === 'friend' && !document.hidden) deliver();
+  }
+
+  function decodeText(d) {
+    try {
+      var bin = atob(d.split('.')[0].replace(/-/g, '+').replace(/_/g, '/')), s = '';
+      for (var i = 0; i < bin.length; i++) s += '%' + ('0' + bin.charCodeAt(i).toString(16)).slice(-2);
+      return decodeURIComponent(s);
+    } catch (e) { return ''; }
+  }
+  // LINEで開かれたURL（?d=…）から診断内容を取り出す。最初の読み込みでは liff.state に入っている
+  function linkData() {
+    var q = new URLSearchParams(location.search);
+    var inner = new URLSearchParams((q.get('liff.state') || '').replace(/^[^?]*\?/, ''));
+    return q.get('d') || inner.get('d') || '';
   }
 
   function copyText() {
@@ -174,6 +222,8 @@
   }
 
   function submit() {
+    var idToken = null;
+    try { idToken = window.liff && window.liff.isLoggedIn() ? window.liff.getIDToken() : null; } catch (e) {}
     var btn = $('submit');
     if (btn.disabled) return;
     showMsg('');
@@ -204,14 +254,17 @@
     fetch('/api/submit', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ prefs: prefs, profile: profile, shiozawa: state.shiozawa || '', consent: true, idToken: line.idToken, website: '' })
+      body: JSON.stringify({ prefs: prefs, profile: profile, shiozawa: state.shiozawa || '', consent: true, idToken: idToken, website: '' })
     }).then(function (r) {
       return r.json().catch(function () { return {}; }).then(function (j) { return { ok: r.ok && j.ok, j: j }; });
     }).then(function (res) {
       if (!res.ok || !res.j.receipt) throw new Error((res.j && res.j.error) || 'failed');
-      saved.added = false;
-      saved.text = buildText(profile, res.j.receipt);
-      setStage('gate');
+      saved.text = res.j.text;
+      saved.link = res.j.link;
+      saved.d = res.j.d;
+      saved.known = !!res.j.known;
+      if (saved.known) deliver(); // すでにLINEの中で開いている方には、そのまま送る
+      else setStage('gate');
     }).catch(function () {
       showMsg('送信できませんでした。通信環境をご確認のうえ、もう一度お試しください。お急ぎの場合はお電話（043-441-4473）でもご相談いただけます。');
     }).then(function () {
@@ -228,8 +281,9 @@
     $('consent').checked = false;
     showMsg('');
     paint();
-    saved.text = '';
+    saved = { stage: 'form', text: '', link: '', d: '', known: false };
     unstore();
+    if (linkData()) history.replaceState(null, '', location.pathname);
     $('sendText').hidden = true;
     setStage('form');
   }
@@ -268,25 +322,17 @@
     }, { passive: true });
   }
 
-  // LINE (LIFF) 連携: LIFF ID が設定されていれば、LINE のユーザーを特定して回答に紐づける
-  function initLine() {
-    fetch('/api/config').then(function (r) { return r.ok ? r.json() : {}; }).then(function (cfg) {
-      if (!cfg || !cfg.liffId) return;
+  // LINE (LIFF) の準備。使えなければ null になり、診断フォームはそのまま動く
+  var lineReady = fetch('/api/config').then(function (r) { return r.ok ? r.json() : {}; }).then(function (cfg) {
+    if (!cfg || !cfg.liffId) return null;
+    return new Promise(function (resolve, reject) {
       var s = document.createElement('script');
       s.src = 'https://static.line-scdn.net/liff/edge/2/sdk.js';
-      s.onload = function () {
-        window.liff.init({ liffId: cfg.liffId }).then(function () {
-          line.inClient = window.liff.isInClient();
-          if (!window.liff.isLoggedIn()) {
-            // LINE アプリ内では自動ログイン済み。外部ブラウザでは強制ログインさせない
-            return;
-          }
-          line.idToken = window.liff.getIDToken();
-        }).catch(function () { /* LIFF が使えなくてもフォームは動かす */ });
-      };
+      s.onload = resolve;
+      s.onerror = reject;
       document.head.appendChild(s);
-    }).catch(function () {});
-  }
+    }).then(function () { return window.liff.init({ liffId: cfg.liffId }); }).then(function () { return window.liff; });
+  }).catch(function () { return null; });
 
   buildQuestions();
   buildFields();
@@ -295,25 +341,36 @@
   $('submit').addEventListener('click', submit);
   $('reset').addEventListener('click', reset);
   $('copyText').addEventListener('click', copyText);
-  $('lineAdd').addEventListener('click', function () {
-    saved.added = true;
-    store();
-    setTimeout(function () { setStage('gate'); }, 600); // LINEへ移ったあとに切り替える
-  });
-  // LINEアプリから戻ってページが再読み込みされても、回答と段階を復元する
-  try {
-    var raw = sessionStorage.getItem(KEY);
-    if (raw) {
-      var d = JSON.parse(raw);
-      if (d && d.stage === 'gate' && d.text && d.state) {
-        state = d.state;
+  $('checkFriend').addEventListener('click', deliver);
+  document.addEventListener('visibilitychange', retryDeliver);
+  window.addEventListener('focus', retryDeliver);
+  window.addEventListener('pageshow', retryDeliver);
+  setInterval(retryDeliver, 4000); // 友だち追加の画面が重なって開くだけの場合にも気づけるようにする
+
+  var opened = linkData();
+  if (opened) {
+    saved.d = opened;
+    saved.text = decodeText(opened);
+    var sent = null;
+    try { sent = localStorage.getItem('iemaruSent'); } catch (e) {}
+    if (sent === opened) setStage('done');
+    else if (/[?&]liff\.state=/.test(location.search)) {
+      setStage('wait');
+      setTimeout(deliver, 5000); // この直後にLINE側の転送で開き直されるので、二重に送らないよう待つ
+    } else deliver();
+  } else {
+    // LINEアプリから戻ってページが再読み込みされても、回答と段階を復元する
+    try {
+      var kept = JSON.parse(sessionStorage.getItem(KEY) || 'null');
+      if (kept && kept.saved && kept.saved.d && kept.state) {
+        state = kept.state;
         if (!Array.isArray(state.taste)) state.taste = [];
-        saved.text = d.text;
-        saved.added = !!d.added;
+        saved = kept.saved;
         paint();
-        setStage('gate');
+        if (saved.stage === 'done') { saved.stage = ''; setStage('done'); }
+        else if (saved.known) deliver();
+        else { saved.stage = ''; setStage('gate'); }
       }
-    }
-  } catch (e) {}
-  initLine();
+    } catch (e) {}
+  }
 })();
