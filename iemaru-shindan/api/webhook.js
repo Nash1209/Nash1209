@@ -1,14 +1,16 @@
 // 公式LINE（Messaging API）の Webhook。
-// 反応するのは次の2つの言葉だけ。それ以外には一切反応しない（通常のチャット対応を邪魔しない）。
+// 反応するのは次の3つだけ。それ以外には一切反応しない（通常のチャット対応を邪魔しない）。
 //  ・「通知ID確認」: 送った人の userId を返信する（LINE_NOTIFY_TO に登録する値を調べるため）
 //  ・「プレゼント」: 資料5冊のURLを返信する（リッチメニューのタイルが送る言葉）。
 //    管理画面の応答メッセージは応答時間外しか送られないため、時間帯に関係なく返せるようここで返す。
+//  ・「【理想の家診断】結果を受け取る」で始まる文面: 診断結果を返信する（診断サイトが作る文面）
 //
 // 環境変数:
 //   LINE_CHANNEL_SECRET        署名検証用（未設定の間は何もしない）
 //   LINE_CHANNEL_ACCESS_TOKEN  返信用
 
 const crypto = require('crypto');
+const { resultText } = require('./_result');
 
 const KEYWORD = '通知ID確認';
 const PRESENT_KEYWORD = 'プレゼント';
@@ -71,6 +73,11 @@ module.exports = async (req, res) => {
     if (!token || !ev.replyToken) continue;
     if (text === PRESENT_KEYWORD) {
       await reply(token, ev.replyToken, PRESENT_TEXT);
+      continue;
+    }
+    const result = ev.source && ev.source.type === 'user' ? resultText(text) : null;
+    if (result) {
+      await reply(token, ev.replyToken, result);
       continue;
     }
     if (text !== KEYWORD) continue;

@@ -49,11 +49,12 @@
 
   var state = { taste: [] };
   var line = { idToken: null, name: null, inClient: false };
-  var saved = { profile: null, stage: 'form', lineTapped: false };
-  var KEY = 'iemaruShindan.v1';
+  var saved = { stage: 'form', text: '' };
+  var KEY = 'iemaruShindan.v2';
+  var OA_ID = '%40918qrvyu';
 
   function store() {
-    try { sessionStorage.setItem(KEY, JSON.stringify({ state: state, profile: saved.profile, stage: saved.stage, lineTapped: saved.lineTapped })); } catch (e) {}
+    try { sessionStorage.setItem(KEY, JSON.stringify({ state: state, stage: saved.stage, text: saved.text })); } catch (e) {}
   }
   function unstore() {
     try { sessionStorage.removeItem(KEY); } catch (e) {}
@@ -119,16 +120,16 @@
     $('answered').textContent = PREF_KEYS.filter(has).length;
   }
 
-  function summaryRows() {
-    var rows = PREF_KEYS.filter(has).map(function (k) {
-      return { k: NAMES[k], v: Array.isArray(state[k]) ? state[k].join('・') : state[k] };
+  // お客様が公式LINEへ送る文面。年収・雇用形態などは載せず、担当者への通知だけに入れる。
+  // api/_result.js がこの形式を読み取って診断結果を返信するので、項目名は両方そろえること。
+  function buildText(profile, receipt) {
+    var rows = ['【理想の家診断】結果を受け取る', '受付番号：' + receipt];
+    PREF_KEYS.filter(has).forEach(function (k) {
+      rows.push(NAMES[k] + '：' + (Array.isArray(state[k]) ? state[k].join('・') : state[k]));
     });
-    var p = saved.profile || {};
-    [['budget', 'ご希望の予算'], ['monthly', '月々の返済の目安'], ['area', 'ご希望のエリア'], ['timing', '入居希望時期']].forEach(function (f) {
-      if (p[f[0]]) rows.push({ k: f[1], v: p[f[0]] });
-    });
-    rows.push({ k: '代表・塩澤への相談', v: state.shiozawa || '未選択' });
-    return rows;
+    rows.push('予算：' + profile.budget, 'エリア：' + profile.area, '入居希望時期：' + profile.timing);
+    if (state.shiozawa) rows.push('個別相談：' + state.shiozawa);
+    return rows.join('\n');
   }
 
   function showMsg(text) {
@@ -137,26 +138,34 @@
     m.hidden = !text;
   }
 
-  // 画面の段階: form（質問）→ gate（LINE友だち追加）→ result（結果）
-  function setStage(stage, scroll) {
+  // 画面の段階: form（質問）→ gate（結果をLINEで受け取る）
+  function setStage(stage) {
+    var gate = stage === 'gate';
     saved.stage = stage;
-    $('notSent').hidden = stage !== 'form';
-    $('lineGate').hidden = stage !== 'gate';
-    $('sent').hidden = stage !== 'result';
-    var btn = $('showResult');
-    btn.disabled = !saved.lineTapped;
-    btn.style.opacity = saved.lineTapped ? '' : '0.45';
-    $('gateHint').hidden = saved.lineTapped;
-    if (stage === 'result') {
-      $('summary').innerHTML = summaryRows().map(function (r) {
-        return '<div class="m" style="display: flex; justify-content: space-between; gap: 12px; border-bottom: 1px dashed #F3B4C2; padding: 10px 0; font-size: 14px; font-weight: 700"><span style="color: #666666">' + esc(r.k) + '</span><strong style="text-align: right; font-weight: 900; color: #1A1A1A">' + esc(r.v) + '</strong></div>';
-      }).join('');
+    $('notSent').hidden = gate;
+    $('lineGate').hidden = !gate;
+    if (gate) {
+      $('lineSend').href = 'https://line.me/R/oaMessage/' + OA_ID + '/?' + encodeURIComponent(saved.text);
+      $('sendText').value = saved.text;
+      store();
     }
-    if (stage !== 'form') store();
-    if (scroll) {
-      var el = stage === 'gate' ? $('lineGate') : stage === 'result' ? $('sent') : $('part1');
-      el.scrollIntoView({ block: 'start' });
+    $(gate ? 'lineGate' : 'part1').scrollIntoView({ block: 'start' });
+  }
+
+  function copyText() {
+    var btn = $('copyText'), box = $('sendText');
+    function done() {
+      btn.textContent = 'コピーしました';
+      setTimeout(function () { btn.textContent = 'メッセージをコピー'; }, 2500);
     }
+    function manual() { // 自動コピーできない環境では文面を出して選択状態にする
+      box.hidden = false;
+      box.focus();
+      box.select();
+      try { if (document.execCommand('copy')) done(); } catch (e) {}
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(saved.text).then(done, manual);
+    else manual();
   }
 
   function submit() {
@@ -194,10 +203,9 @@
     }).then(function (r) {
       return r.json().catch(function () { return {}; }).then(function (j) { return { ok: r.ok && j.ok, j: j }; });
     }).then(function (res) {
-      if (!res.ok) throw new Error((res.j && res.j.error) || 'failed');
-      saved.profile = profile;
-      saved.lineTapped = false;
-      setStage('gate', true);
+      if (!res.ok || !res.j.receipt) throw new Error((res.j && res.j.error) || 'failed');
+      saved.text = buildText(profile, res.j.receipt);
+      setStage('gate');
     }).catch(function () {
       showMsg('送信できませんでした。通信環境をご確認のうえ、もう一度お試しください。お急ぎの場合はお電話（043-441-4473）でもご相談いただけます。');
     }).then(function () {
@@ -214,10 +222,10 @@
     $('consent').checked = false;
     showMsg('');
     paint();
-    saved.profile = null;
-    saved.lineTapped = false;
+    saved.text = '';
     unstore();
-    setStage('form', true);
+    $('sendText').hidden = true;
+    setStage('form');
   }
 
   document.addEventListener('click', function (e) {
@@ -280,26 +288,18 @@
   initDots();
   $('submit').addEventListener('click', submit);
   $('reset').addEventListener('click', reset);
-  $('lineAdd').addEventListener('click', function () {
-    saved.lineTapped = true;
-    setStage('gate', false);
-  });
-  $('showResult').addEventListener('click', function () {
-    if (!saved.lineTapped) return;
-    setStage('result', true);
-  });
+  $('copyText').addEventListener('click', copyText);
   // LINEアプリから戻ってページが再読み込みされても、回答と段階を復元する
   try {
     var raw = sessionStorage.getItem(KEY);
     if (raw) {
       var d = JSON.parse(raw);
-      if (d && (d.stage === 'gate' || d.stage === 'result') && d.state) {
+      if (d && d.stage === 'gate' && d.text && d.state) {
         state = d.state;
         if (!Array.isArray(state.taste)) state.taste = [];
-        saved.profile = d.profile || {};
-        saved.lineTapped = !!d.lineTapped;
+        saved.text = d.text;
         paint();
-        setStage(d.stage, true);
+        setStage('gate');
       }
     }
   } catch (e) {}

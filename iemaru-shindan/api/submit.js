@@ -6,6 +6,8 @@
 //   LIFF_ID                    LIFF ID（任意。設定すると回答者の LINE アカウントを特定できる）
 //   LINE_REPLY_TO_USER         "1" にすると回答者本人にも受付メッセージを送る（任意）
 
+const crypto = require('crypto');
+
 const PREFS = {
   taste: 'テイスト', kitchen: 'キッチン', house: '戸建て／マンション', town: '住みたい街',
   balcony: '広いベランダ', wic: 'ウォークインクローゼット', work: '書斎', pantry: 'パントリー', parking: '駐車場'
@@ -104,10 +106,14 @@ module.exports = async (req, res) => {
     return res.status(503).json({ ok: false, error: 'line_not_configured' });
   }
 
+  // 担当者への通知と、お客様がLINEで送る文面を照合するための番号（紛らわしい文字は使わない）
+  const CHARS = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+  const receipt = Array.from({ length: 6 }, () => CHARS[crypto.randomInt(CHARS.length)]).join('');
+
   const user = await verifyIdToken(body.idToken);
 
-  const lines = ['【理想の家診断】新しい回答が届きました', ''];
-  lines.push(user ? 'LINE名: ' + (user.name || '(不明)') : 'LINE名: 取得なし（LINE外のブラウザから回答）');
+  const lines = ['【理想の家診断】新しい回答が届きました', '', '受付番号: ' + receipt];
+  lines.push(user ? 'LINE名: ' + (user.name || '(不明)') : 'LINE名: 取得なし（同じ受付番号のトークが届いたら、その方です）');
   if (user) lines.push('userId: ' + user.userId);
   lines.push('', '■ 好み');
   const prefKeys = Object.keys(prefs);
@@ -125,5 +131,5 @@ module.exports = async (req, res) => {
     await push(token, user.userId, replyText(profile, shiozawa));
   }
 
-  return res.status(200).json({ ok: true });
+  return res.status(200).json({ ok: true, receipt });
 };
